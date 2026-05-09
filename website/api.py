@@ -597,7 +597,33 @@ def get_daily_feedback():
         ai_feedback = ensure_complete_response(ai_text)
 
     except Exception as e:
-        return jsonify({"error": f"Gemini API error: {str(e)}"}), 500
+        print(f"Gemini fallback used: {str(e)}")
+        dominant = today_stats["dominant_category"] or "thoughts"
+        stress = today_stats["stress_activity_percent"]
+        growth = today_stats["growth_activity_percent"]
+        total = today_stats["total_entries"]
+
+        if stress > growth:
+            reflection = (
+                f"Today you logged {total} entries and stress-related patterns were more present. "
+                f"That's okay — some days are harder than others. "
+                f"The fact that you're tracking it means you're already handling it better than you think."
+            )
+            suggestion = "Take a short break — even 5 minutes away from screens can reset your mind."
+        else:
+            reflection = (
+                f"Today you logged {total} entries and your growth energy is coming through clearly. "
+                f"You seem to be in a positive headspace today — lean into that energy."
+            )
+            suggestion = "Use this good energy to tackle one thing you've been putting off."
+
+        ai_feedback = (
+            f"REFLECTION:\n{reflection}\n\n"
+            f"INSIGHT:\nYour focus today is around {dominant}. "
+            f"Noticing this pattern in real time is exactly what helps you stay self-aware.\n\n"
+            f"SUGGESTION:\n{suggestion}\n\n"
+            f"CLOSING:\nOne mindful moment today can change the whole tone of your day."
+        )
 
     # ================== CACHE ==================
     _daily_feedback_cache[cache_key] = ai_feedback
@@ -715,7 +741,37 @@ def get_weekly():
         ai_feedback = ensure_complete_response(ai_text)
 
     except Exception as e:
-        return jsonify({"error": f"Gemini API error: {str(e)}"}), 500
+        print(f"Gemini fallback used: {str(e)}")
+        dominant = this_week["dominant_category"] or "thoughts"
+        stress = this_week["stress_activity_percent"]
+        growth = this_week["growth_activity_percent"]
+        total = this_week["total_entries"]
+
+        if stress > growth:
+            reflection = (
+                f"This week you logged {total} entries, with a heavier lean toward stress-related patterns. "
+                f"That's completely normal — life gets heavy sometimes. "
+                f"What matters is that you kept showing up and reflecting through it."
+            )
+            suggestion1 = "* Try a 5-minute breathing exercise each morning this week to start the day calmer."
+            suggestion2 = "* Write down one thing you're grateful for before bed — even something very small."
+        else:
+            reflection = (
+                f"This week you logged {total} entries, and your growth energy was stronger than stress. "
+                f"That's a really positive sign. You've been channeling your energy in a healthy direction "
+                f"and it's showing in your patterns."
+            )
+            suggestion1 = "* Keep building on this momentum — set one small new goal for next week."
+            suggestion2 = "* Share your progress with someone you trust to reinforce the positive streak."
+
+        ai_feedback = (
+            f"REFLECTION:\n{reflection}\n\n"
+            f"INSIGHT:\nYour dominant focus this week was {dominant}. "
+            f"A high concentration here often means this area needs your attention most right now — "
+            f"and simply being aware of it puts you ahead.\n\n"
+            f"SUGGESTIONS:\n{suggestion1}\n{suggestion2}\n\n"
+            f"CLOSING:\nYou showed up this week — that's never nothing."
+        )
 
     # ================== CATEGORY DISTRIBUTION ==================
     category_distribution = [
